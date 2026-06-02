@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Upload, Loader2, RotateCcw, Search } from "lucide-react";
+import * as mobilenet from "@tensorflow-models/mobilenet";
+import "@tensorflow/tfjs";
 
 export const Route = createFileRoute("/predict")({
   head: () => ({
@@ -12,14 +14,28 @@ export const Route = createFileRoute("/predict")({
   component: Predict,
 });
 
-type Result = { label: "Cat" | "Dog"; confidence: number };
+type Result = { label: "Cat" | "Dog" | "Neither"; confidence: number; raw?: string };
+
+const CAT_WORDS = ["cat", "kitten", "tabby", "persian", "siamese", "egyptian", "lynx"];
+const DOG_WORDS = ["dog", "puppy", "retriever", "terrier", "spaniel", "poodle", "bulldog", "hound", "schnauzer", "collie", "shepherd", "mastiff", "chihuahua", "pug", "boxer", "husky", "malamute", "corgi", "dalmatian", "rottweiler", "labrador", "beagle", "akita", "samoyed", "pomeranian", "pekinese", "papillon", "whippet", "greyhound", "pinscher", "setter", "pointer", "vizsla", "weimaraner", "ridgeback", "wolfhound", "elkhound", "deerhound", "foxhound", "otterhound"];
 
 function Predict() {
   const [file, setFile] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [modelLoading, setModelLoading] = useState(true);
   const [result, setResult] = useState<Result | null>(null);
   const [dragging, setDragging] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const imgRef = useRef<HTMLImageElement>(null);
+  const modelRef = useRef<mobilenet.MobileNet | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    mobilenet.load({ version: 2, alpha: 1.0 }).then((m) => {
+      if (!cancelled) { modelRef.current = m; setModelLoading(false); }
+    }).catch((e) => { console.error("Model load failed", e); setModelLoading(false); });
+    return () => { cancelled = true; };
+  }, []);
 
   const onFile = (f: File | null) => {
     if (!f) return;
@@ -28,15 +44,32 @@ function Predict() {
     setFile(URL.createObjectURL(f));
   };
 
-  const classify = () => {
+  const classify = async () => {
+    if (!modelRef.current || !imgRef.current) return;
     setLoading(true);
     setResult(null);
-    setTimeout(() => {
-      const label: "Cat" | "Dog" = Math.random() > 0.5 ? "Cat" : "Dog";
-      const confidence = +(75 + Math.random() * 24).toFixed(1);
-      setResult({ label, confidence });
+    try {
+      const preds = await modelRef.current.classify(imgRef.current, 5);
+      let catScore = 0, dogScore = 0;
+      for (const p of preds) {
+        const name = p.className.toLowerCase();
+        if (DOG_WORDS.some((w) => name.includes(w))) dogScore += p.probability;
+        else if (CAT_WORDS.some((w) => name.includes(w))) catScore += p.probability;
+      }
+      const top = preds[0];
+      if (catScore === 0 && dogScore === 0) {
+        setResult({ label: "Neither", confidence: +(top.probability * 100).toFixed(1), raw: top.className });
+      } else {
+        const label: "Cat" | "Dog" = catScore >= dogScore ? "Cat" : "Dog";
+        const total = catScore + dogScore;
+        const confidence = +(((label === "Cat" ? catScore : dogScore) / total) * 100).toFixed(1);
+        setResult({ label, confidence });
+      }
+    } catch (e) {
+      console.error(e);
+    } finally {
       setLoading(false);
-    }, 1500);
+    }
   };
 
   const reset = () => {
