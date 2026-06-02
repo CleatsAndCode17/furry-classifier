@@ -119,16 +119,18 @@ function Predict() {
         ) : (
           <div className="space-y-6">
             <div className="rounded-2xl overflow-hidden border border-border bg-black/30">
-              <img src={file} alt="Uploaded preview" className="w-full max-h-[420px] object-contain" />
+              <img ref={imgRef} src={file} alt="Uploaded preview" crossOrigin="anonymous" className="w-full max-h-[420px] object-contain" />
             </div>
 
             {!result && (
               <button
                 onClick={classify}
-                disabled={loading}
+                disabled={loading || modelLoading}
                 className="w-full inline-flex justify-center items-center gap-2 rounded-full bg-primary px-6 py-3.5 text-base font-semibold text-primary-foreground shadow-lg shadow-primary/30 disabled:opacity-60"
               >
-                {loading ? (
+                {modelLoading ? (
+                  <><Loader2 className="animate-spin" size={18} /> Loading AI model...</>
+                ) : loading ? (
                   <><Loader2 className="animate-spin" size={18} /> AI is thinking...</>
                 ) : (
                   <>Classify Image <Search size={18} /></>
@@ -138,20 +140,26 @@ function Predict() {
 
             {result && (
               <div className="rounded-2xl border border-border bg-card p-6 text-center">
-                <div className="text-7xl">{result.label === "Cat" ? "🐱" : "🐶"}</div>
+                <div className="text-7xl">{result.label === "Cat" ? "🐱" : result.label === "Dog" ? "🐶" : "🤔"}</div>
                 <div className="mt-3 text-4xl font-extrabold">{result.label}</div>
-                <div className="mt-1 text-muted-foreground">{result.confidence}% confident</div>
-
-                <div className="mt-6">
-                  <div className="flex justify-between text-xs font-medium mb-2">
-                    <span className="text-[color:var(--cat)]">🐱 Cat {catPct.toFixed(1)}%</span>
-                    <span className="text-[color:var(--dog)]">Dog {dogPct.toFixed(1)}% 🐶</span>
-                  </div>
-                  <div className="h-3 w-full rounded-full overflow-hidden flex bg-muted">
-                    <div style={{ width: `${catPct}%`, background: "var(--cat)" }} />
-                    <div style={{ width: `${dogPct}%`, background: "var(--dog)" }} />
-                  </div>
+                <div className="mt-1 text-muted-foreground">
+                  {result.label === "Neither"
+                    ? <>No cat or dog detected (top guess: {result.raw})</>
+                    : <>{result.confidence}% confident</>}
                 </div>
+
+                {result.label !== "Neither" && (
+                  <div className="mt-6">
+                    <div className="flex justify-between text-xs font-medium mb-2">
+                      <span className="text-[color:var(--cat)]">🐱 Cat {catPct.toFixed(1)}%</span>
+                      <span className="text-[color:var(--dog)]">Dog {dogPct.toFixed(1)}% 🐶</span>
+                    </div>
+                    <div className="h-3 w-full rounded-full overflow-hidden flex bg-muted">
+                      <div style={{ width: `${catPct}%`, background: "var(--cat)" }} />
+                      <div style={{ width: `${dogPct}%`, background: "var(--dog)" }} />
+                    </div>
+                  </div>
+                )}
 
                 <button
                   onClick={reset}
