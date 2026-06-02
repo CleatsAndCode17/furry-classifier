@@ -13,6 +13,9 @@ export function Layout() {
   const [open, setOpen] = useState(false);
   return (
     <div className="min-h-screen flex flex-col">
+      <div className="text-center text-xs text-muted-foreground py-1 bg-background/50 border-b border-border/50">
+        Built by Abdulbari & Hunzla
+      </div>
       <header className="sticky top-0 z-50 backdrop-blur-xl bg-background/70 border-b border-border">
         <nav className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
           <Link to="/" className="text-lg font-bold tracking-tight">
