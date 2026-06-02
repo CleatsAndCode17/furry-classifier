@@ -50,8 +50,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "PawDetect AI — Cat vs Dog Classifier" },
+      { title: "PawDetect AI — Cat vs Dog Classifier project of ML" },
       { name: "description", content: "Upload a photo. Our CNN decides — Cat or Dog." },
+      { property: "og:title", content: "PawDetect AI — Cat vs Dog Classifier project of ML" },
+      { name: "twitter:title", content: "PawDetect AI — Cat vs Dog Classifier project of ML" },
+      { property: "og:description", content: "Upload a photo. Our CNN decides — Cat or Dog." },
+      { name: "twitter:description", content: "Upload a photo. Our CNN decides — Cat or Dog." },
+      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/b9b3001e-646c-454b-a0cd-b0bd75d81d66/id-preview-fa2a2e42--384e690e-29f4-4ae3-bfb6-7b8cddcb1503.lovable.app-1780381108532.png" },
+      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/b9b3001e-646c-454b-a0cd-b0bd75d81d66/id-preview-fa2a2e42--384e690e-29f4-4ae3-bfb6-7b8cddcb1503.lovable.app-1780381108532.png" },
+      { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:type", content: "website" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
